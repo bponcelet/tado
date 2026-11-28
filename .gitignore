@@ -1,0 +1,6 @@
+# Runtime data: database, logs and tado OAuth tokens (secret!)
+data/
+data-demo/
+config.json
+__pycache__/
+*.pyc

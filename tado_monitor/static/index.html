@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Home Climate</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div>
+        <h1>Home climate</h1>
+        <p id="home-name" class="muted"></p>
+      </div>
+      <div id="sync-status" class="sync muted" aria-live="polite"></div>
+    </header>
+
+    <section id="login-panel" class="panel login" hidden>
+      <h2>Connect your tado° account</h2>
+      <p class="muted">The monitor needs read access to your tado° home. You log in on tado's own site; your password never passes through this app.</p>
+      <div id="login-demo" hidden>
+        <p>You are viewing <strong>demo data</strong>. To connect your account, stop the demo (Ctrl+C in its terminal) and start the real monitor:</p>
+        <p><code class="code">python -m tado_monitor</code></p>
+        <p class="muted">Then reload this page; a <em>Connect tado° account</em> button will appear here.</p>
+      </div>
+      <div id="login-idle">
+        <button id="login-button" class="button" type="button">Connect tado° account</button>
+      </div>
+      <div id="login-pending" hidden>
+        <p>1. Open <a id="login-link" target="_blank" rel="noopener">the tado° login page</a> and sign in.</p>
+        <p>2. Check that it shows the code <strong id="login-code" class="code"></strong>, then confirm.</p>
+        <p class="muted">Waiting for confirmation… this page updates automatically.</p>
+      </div>
+      <p id="login-error" class="error" hidden></p>
+    </section>
+
+    <div id="content">
+      <nav class="filters" aria-label="Filters">
+        <div class="segmented" role="radiogroup" aria-label="Time range" id="range-picker"></div>
+        <div class="chips" id="room-chips" aria-label="Rooms"></div>
+      </nav>
+
+      <section id="room-cards" class="cards" aria-label="Current readings"></section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Humidity</h2>
+          <p class="muted">Relative humidity (%). Dashed lines mark the <span id="hum-elevated-label"></span> and <span id="hum-high-label"></span> thresholds.</p>
+          <div class="chart-keys"><span><i class="band-key"></i>Thermostat offline</span><span><i class="gap-key"></i>No data (line bridged)</span></div>
+        </div>
+        <div class="chart-box"><canvas id="humidity-chart" role="img" aria-label="Humidity over time per room"></canvas></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Temperature</h2>
+          <p class="muted">Room temperature (°C)</p>
+          <div class="chart-keys"><span><i class="band-key"></i>Thermostat offline</span><span><i class="gap-key"></i>No data (line bridged)</span></div>
+        </div>
+        <div class="chart-box"><canvas id="temperature-chart" role="img" aria-label="Temperature over time per room"></canvas></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2 id="heatmap-title">Average humidity</h2>
+          <p class="muted">Each cell is a room's average relative humidity; see the scale below. Hover a cell for its value.</p>
+        </div>
+        <div class="heatmap-scroll"><div id="heatmap" class="heatmap"></div></div>
+        <div id="heatmap-legend" class="ramp-legend" aria-hidden="true"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head row">
+          <div>
+            <h2>Room summary</h2>
+            <p class="muted">Over the selected period</p>
+          </div>
+          <a id="export-link" class="button ghost" href="/api/export.csv">Export CSV</a>
+        </div>
+        <div class="table-scroll">
+          <table class="summary">
+            <thead>
+              <tr>
+                <th scope="col">Room</th>
+                <th scope="col" class="num">Humidity now</th>
+                <th scope="col" class="num">Average</th>
+                <th scope="col" class="num">Min</th>
+                <th scope="col" class="num">Max</th>
+                <th scope="col" class="num" id="th-elevated">Time ≥ 60%</th>
+                <th scope="col" class="num" id="th-high">Time ≥ 70%</th>
+                <th scope="col" class="num">Avg temp.</th>
+                <th scope="col" class="num">Offline</th>
+              </tr>
+            </thead>
+            <tbody id="summary-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+</body>
+</html>

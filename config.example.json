@@ -1,0 +1,10 @@
+{
+  "port": 8765,
+  "poll_interval_minutes": 30,
+  "backfill_days": 30,
+  "daily_request_limit": 100,
+  "request_reserve": 10,
+  "humidity_dry": 30,
+  "humidity_elevated": 60,
+  "humidity_high": 70
+}
